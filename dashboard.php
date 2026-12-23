@@ -17,7 +17,6 @@ $today    = scalar($pdo, "SELECT COALESCE(SUM(Total_Bayar), 0) FROM Transaksi WH
 $orders   = scalar($pdo, "SELECT COUNT(*) FROM Transaksi WHERE Tgl_Transaksi = CURDATE()");
 $items    = scalar($pdo, "SELECT COALESCE(SUM(dt.Qty), 0) FROM Detail_Transaksi dt JOIN Transaksi t ON t.No_Transaksi = dt.No_Transaksi WHERE t.Tgl_Transaksi = CURDATE()");
 $products = scalar($pdo, "SELECT COUNT(*) FROM Produk");
-$stock    = scalar($pdo, "SELECT COALESCE(SUM(Total_Stok), 0) FROM v_katalog_produk");
 $profit   = scalar($pdo, "SELECT COALESCE(SUM(Laba_Kotor), 0) FROM v_analisis_keuntungan WHERE Tgl_Transaksi = CURDATE()");
 
 // Data Tabel & Daftar
@@ -130,19 +129,16 @@ require 'includes/header.php';
     </div>
 
     <div class="quick-grid" style="margin-top: 17px;">
-      <a class="quick-item" href="products.php">
-        <span><i data-lucide="package"></i></span>
-        <?= $products ?> Produk
-      </a>
-      <a class="quick-item" href="inventory.php">
-        <span><i data-lucide="boxes"></i></span>
-        <?= number_format((int) $stock) ?> Stok Unit
-      </a>
-      <a class="quick-item" href="reports.php">
-        <span><i data-lucide="chart-no-axes-combined"></i></span>
-        Lihat Laporan
-      </a>
-    </div>
+  <a class="quick-item" href="products.php">
+    <span><i data-lucide="package"></i></span>
+    <?= $products ?> Produk
+  </a>
+
+  <a class="quick-item" href="reports.php">
+    <span><i data-lucide="chart-no-axes-combined"></i></span>
+    Lihat Laporan
+  </a>
+</div>
   </section>
 
   <section class="panel">

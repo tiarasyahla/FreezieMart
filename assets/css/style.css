@@ -1140,3 +1140,22 @@ input,select,textarea { max-width:100%; }
  .topbar { padding-left:10px; padding-right:10px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
+
+
+.receipt-snowflake {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 8px;
+    background: #447F98;
+    color: white;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.receipt-snowflake svg {
+    width: 34px;
+    height: 34px;
+    stroke-width: 2;
+}

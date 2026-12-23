@@ -405,6 +405,125 @@ require 'includes/header.php';
 
 <!-- Script Keranjang POS -->
 <script>
+  // ===== CUSTOM POPUP FREeZIEMART =====
+const modalStyle = document.createElement('style');
+modalStyle.textContent = `
+.fm-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 40, 55, .55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+}
+
+.fm-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 18px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: fmShow .2s ease;
+}
+
+.fm-modal h3 {
+    color: #40566f;
+    margin: 0 0 12px;
+    font-size: 21px;
+}
+
+.fm-modal p {
+    color: #64748b;
+    line-height: 1.6;
+    white-space: pre-line;
+    margin-bottom: 24px;
+}
+
+.fm-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.fm-modal-actions button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.fm-btn-cancel {
+    background: #e8eef2;
+    color: #40566f;
+}
+
+.fm-btn-confirm {
+    background: #40b8b2;
+    color: white;
+}
+
+@keyframes fmShow {
+    from { opacity: 0; transform: scale(.94); }
+    to { opacity: 1; transform: scale(1); }
+}
+`;
+document.head.appendChild(modalStyle);
+
+
+function showPopup(
+    message,
+    confirmMode = false,
+    title = 'FreezieMart',
+    confirmText = 'Ya, Simpan',
+    cancelText = 'Batal'
+) {
+    return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.className = 'fm-modal-overlay';
+
+        const modal = document.createElement('div');
+        modal.className = 'fm-modal';
+
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+
+        const content = document.createElement('p');
+        content.textContent = message;
+
+        const actions = document.createElement('div');
+        actions.className = 'fm-modal-actions';
+
+        function close(value) {
+            overlay.remove();
+            resolve(value);
+        }
+
+        if (confirmMode) {
+            const cancel = document.createElement('button');
+            cancel.className = 'fm-btn-cancel';
+            cancel.textContent = cancelText;
+            cancel.onclick = () => close(false);
+            actions.appendChild(cancel);
+        }
+
+        const ok = document.createElement('button');
+        ok.className = 'fm-btn-confirm';
+        ok.textContent = confirmText;
+        ok.onclick = () => close(true);
+
+        actions.appendChild(ok);
+        modal.append(heading, content, actions);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+    });
+}
+
   const money = n => 'Rp ' + Number(n).toLocaleString('id-ID');
   let cart = {};
   const csrfToken = <?= json_encode(csrf_token()) ?>;
@@ -458,7 +577,7 @@ require 'includes/header.php';
       const stock = Number(btn.dataset.stock);
 
       if (stock <= 0) {
-        alert('Stok produk kosong.');
+        showPopup('Stok produk kosong.', false, 'Stok Habis');
         return;
       }
 
@@ -472,7 +591,7 @@ require 'includes/header.php';
       }
 
       if (cart[code].qty >= stock) {
-        alert('Jumlah melebihi stok tersedia.');
+        showPopup('Jumlah melebihi stok tersedia.', false, 'Peringatan Stok');
         return;
       }
 
@@ -514,9 +633,20 @@ require 'includes/header.php';
     const total = entries.reduce((a, x) => a + x.price*x.qty, 0);
     const received = paymentSelect.value === 'TUNAI' ? Number(cashInput.value || 0) : total;
     if (paymentSelect.value === 'TUNAI' && received < total) {
-      alert('Uang diterima belum mencukupi total pembayaran.'); return;
+      await showPopup(
+        'Uang diterima belum mencukupi total pembayaran.',
+        false,
+        'Pembayaran Kurang'
+      );
+      return;
     }
-    if (!confirm('Simpan transaksi sebesar ' + money(total) + '?')) return;
+    const confirmed = await showPopup(
+      'Simpan transaksi sebesar ' + money(total) + '?',
+      true,
+      'Konfirmasi Transaksi'
+    );
+
+    if (!confirmed) return;
     const button = document.getElementById('checkout');
     button.disabled = true;
     button.textContent = 'Memproses...';
@@ -530,10 +660,20 @@ require 'includes/header.php';
       const response = await fetch('process_checkout.php', {method:'POST', body, headers:{'X-Requested-With':'XMLHttpRequest'}});
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || 'Checkout gagal.');
-      alert('Pembayaran berhasil!\nNo. transaksi: ' + result.transaction_id + '\nKembalian: ' + money(result.change));
+      await showPopup(
+        'Pembayaran berhasil!\nNo. transaksi: ' +
+        result.transaction_id +
+        '\nKembalian: ' + money(result.change),
+        false,
+        'Transaksi Berhasil'
+      );
       window.location.href = 'receipt.php?no=' + encodeURIComponent(result.transaction_id);
     } catch (error) {
-      alert(error.message || 'Terjadi kesalahan saat memproses transaksi.');
+      await showPopup(
+        error.message || 'Terjadi kesalahan saat memproses transaksi.',
+        false,
+        'Transaksi Gagal'
+      );
       button.disabled = false;
       button.innerHTML = 'Proses Pembayaran <i data-lucide="arrow-right"></i>';
       if (window.lucide) window.lucide.createIcons();

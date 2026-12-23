@@ -1,9 +1,5 @@
-
 <?php
 declare(strict_types=1);
-
-// Salin file ini menjadi database.php
-// lalu sesuaikan dengan database lokal masing-masing.
 
 $host = '127.0.0.1';
 $db   = 'FreezieMart';
