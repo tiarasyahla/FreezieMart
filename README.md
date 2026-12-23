@@ -1,196 +1,259 @@
-# FreezieMart — Panduan Instalasi & Kolaborasi
+# FreezieMart
 
-Aplikasi POS (Point of Sale) dan manajemen persediaan berbasis **PHP, PDO, dan MySQL/MariaDB**.
+**Sistem Informasi Manajemen Penjualan dan Persediaan Produk Frozen Food Berbasis Point of Sale (POS)**
 
-Dokumen ini ditujukan untuk anggota kelompok yang ingin menjalankan proyek di laptop masing-masing, mengembangkan kode bersama melalui GitHub, dan menguji aplikasi secara lokal.
+FreezieMart adalah aplikasi berbasis PHP dan MySQL/MariaDB untuk membantu operasional toko frozen food. Aplikasi berfokus pada penjualan langsung di toko (offline retail), pengelolaan produk dan persediaan, pembelian dari pemasok, transaksi POS, pembayaran, serta laporan.
+
+> Repository: https://github.com/tiarasyahla/FreezieMart
 
 ---
 
-## 1. Gambaran proyek
+## Daftar Isi
 
-FreezieMart menyediakan modul-modul berikut:
+1. [Fitur Aplikasi](#fitur-aplikasi)
+2. [Teknologi](#teknologi)
+3. [Struktur Repository](#struktur-repository)
+4. [Persyaratan](#persyaratan)
+5. [Menyiapkan Proyek di Komputer](#menyiapkan-proyek-di-komputer)
+6. [Menyiapkan Database](#menyiapkan-database)
+7. [Konfigurasi Koneksi](#konfigurasi-koneksi)
+8. [Menjalankan Aplikasi](#menjalankan-aplikasi)
+9. [Login dan Hak Akses](#login-dan-hak-akses)
+10. [Kolaborasi dengan GitHub](#kolaborasi-dengan-github)
+11. [Aturan Kerja Kelompok](#aturan-kerja-kelompok)
+12. [Troubleshooting](#troubleshooting)
+13. [Hosting](#hosting)
+14. [Checklist Anggota Baru](#checklist-anggota-baru)
 
-- Login dan manajemen sesi pengguna.
-- Hak akses berdasarkan peran pengguna (admin, kasir, gudang, dan staf pengadaan).
+---
+
+## Fitur Aplikasi
+
+Repository ini berisi implementasi aplikasi FreezieMart dengan modul berikut:
+
+- Login dan logout pengguna.
 - Dashboard.
+- Pengelolaan pengguna.
+- Pengaturan hak akses berdasarkan peran.
 - Katalog dan pencarian produk.
-- POS/keranjang dan proses checkout.
+- POS/keranjang belanja.
+- Proses checkout dan pembayaran.
+- Perhitungan total, diskon, dan kembalian.
 - Riwayat transaksi dan bukti transaksi.
-- Persediaan, lokasi stok, dan pemantauan kedaluwarsa.
-- Pembelian/penerimaan barang.
-- Laporan dan analisis.
-- Log aktivitas.
+- Pengelolaan persediaan dan lokasi penyimpanan.
+- Informasi pembelian dan pemasok.
+- Pemantauan tanggal kedaluwarsa dan stok minimum.
+- Laporan penjualan dan keuntungan.
+- Analisis produk terlaris, pelanggan, kasir, dan pemasok.
+- Pencatatan aktivitas pengguna.
 
-**Teknologi utama**
+Fitur database tambahan seperti VIEW, FUNCTION, PROCEDURE, TRIGGER, tabel sesi, dan log aktivitas didefinisikan di `FreezieMart_25_Fitur.sql`.
 
-| Bagian | Teknologi |
+## Teknologi
+
+| Komponen | Teknologi |
 |---|---|
-| Backend | PHP 8.1 atau lebih baru |
+| Backend | PHP 8.1+ |
 | Database | MariaDB 10.4+ atau MySQL 8+ |
-| Koneksi database | PDO |
+| Koneksi database | PDO (`pdo_mysql`) |
 | Frontend | HTML, CSS, JavaScript |
-| Web server lokal | Apache (XAMPP/MAMP/Laragon) |
-| Kolaborasi kode | Git dan GitHub |
+| Web server lokal | Apache |
+| Version control | Git dan GitHub |
 
-> GitHub menyimpan dan membagikan kode sumber, bukan menjalankan PHP atau menyediakan database MySQL untuk aplikasi ini. Setiap anggota dapat menjalankan aplikasi di laptop masing-masing. Agar semua orang mengakses satu aplikasi online dengan data yang sama, proyek perlu dipasang pada hosting yang mendukung PHP dan MySQL/MariaDB.
+## Struktur Repository
+
+Struktur file pada repository ini:
+
+```text
+FreezieMart/
+├── assets/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── app.js
+├── config/
+│   ├── app.php
+│   └── database.example.php
+├── includes/
+│   ├── footer.php
+│   └── header.php
+├── activity.php
+├── dashboard.php
+├── index.php
+├── inventory.php
+├── login.php
+├── logout.php
+├── pos.php
+├── process_checkout.php
+├── products.php
+├── purchases.php
+├── receipt.php
+├── reports.php
+├── transactions.php
+├── users.php
+├── FreezieMart_25_Fitur.sql
+└── README.md
+```
+
+**Catatan:** `config/database.php` tidak disimpan di repository. Setiap anggota membuat file tersebut sendiri dari `config/database.example.php`, lalu mengisi kredensial database lokalnya.
 
 ---
 
-## 2. Persiapan perangkat
+## Persyaratan
 
-### Windows
+Sebelum menjalankan aplikasi, siapkan:
 
-Install salah satu:
-- [XAMPP](https://www.apachefriends.org/) — menyediakan Apache, PHP, dan MariaDB.
-- [Git](https://git-scm.com/downloads).
-- Editor kode, misalnya [Visual Studio Code](https://code.visualstudio.com/).
-
-### macOS
-
-Install salah satu:
-- [MAMP](https://www.mamp.info/) atau paket PHP + MariaDB/MySQL yang sudah tersedia.
-- [Git](https://git-scm.com/downloads) (dapat juga melalui Xcode Command Line Tools).
-- [Visual Studio Code](https://code.visualstudio.com/).
-
-### Linux
-
-Install:
+- PHP 8.1 atau lebih baru.
 - Apache.
-- PHP 8.1+ beserta ekstensi `pdo_mysql`.
-- MariaDB 10.4+ atau MySQL 8+.
-- Git dan editor kode.
+- MySQL 8+ atau MariaDB 10.4+.
+- Ekstensi PHP `pdo_mysql`.
+- Git.
+- Editor kode, misalnya Visual Studio Code.
 
-Pastikan ekstensi PHP `pdo_mysql` aktif. Aplikasi menggunakan PDO untuk terhubung ke database.
+Paket yang mudah digunakan:
+- Windows: [XAMPP](https://www.apachefriends.org/).
+- macOS: [MAMP](https://www.mamp.info/).
+- Git: [git-scm.com](https://git-scm.com/).
+- Editor: [Visual Studio Code](https://code.visualstudio.com/).
+
+Pastikan ekstensi `pdo_mysql` aktif pada PHP yang digunakan Apache.
 
 ---
 
-## 3. Mendapatkan kode dari GitHub
+## Menyiapkan Proyek di Komputer
 
-Jika repository sudah dibuat oleh ketua kelompok:
+### 1. Minta akses repository
 
-1. Minta ketua menambahkan akun GitHub anggota sebagai **Collaborator** pada repository.
-2. Buka halaman repository di GitHub.
-3. Klik **Code**, salin URL HTTPS repository.
-4. Buka Terminal/Command Prompt.
-5. Jalankan:
+Ketua repository perlu menambahkan username GitHub anggota melalui:
 
-```bash
-git clone https://github.com/USERNAME/NAMA-REPOSITORY.git
-```
+**Repository → Settings → Collaborators → Add people**
 
-6. Masuk ke folder hasil clone:
+Terima undangan kolaborasi yang dikirim GitHub.
+
+### 2. Clone repository
+
+Buka Terminal, Command Prompt, atau terminal VS Code, lalu jalankan:
 
 ```bash
-cd NAMA-REPOSITORY
+git clone https://github.com/tiarasyahla/FreezieMart.git
+cd FreezieMart
 ```
 
-Jika repository sudah pernah di-clone, untuk mengambil perubahan terbaru gunakan:
+Jika sudah pernah clone, jangan clone ulang. Masuk ke folder repository dan ambil perubahan terbaru:
 
 ```bash
 git pull origin main
 ```
 
-> Ganti `USERNAME`, `NAMA-REPOSITORY`, dan `main` sesuai alamat repository serta nama branch yang digunakan kelompok.
+Jika branch utama repository bukan `main`, gunakan nama branch yang benar.
+
+### 3. Letakkan folder di web root
+
+**XAMPP (Windows)**
+
+Letakkan folder repository di:
+
+```text
+C:\xampp\htdocs\FreezieMart
+```
+
+**MAMP (macOS)**
+
+Letakkan folder repository di document root MAMP, biasanya:
+
+```text
+/Applications/MAMP/htdocs/FreezieMart
+```
+
+**Linux/Apache**
+
+Contoh lokasi document root:
+
+```text
+/var/www/html/FreezieMart
+```
 
 ---
 
-## 4. Menempatkan folder proyek di web server lokal
+## Menyiapkan Database
 
-Folder utama proyek adalah `FreezieMart_25_Fitur`.
+### Penting: database dasar/hasil normalisasi
 
-### XAMPP (Windows)
+File `FreezieMart_25_Fitur.sql` **bukan dump lengkap seluruh database dasar**. Di bagian awal skrip tertulis bahwa skrip tersebut dijalankan pada database `freeziemart` yang sudah memiliki 16 tabel hasil normalisasi. Skrip fitur menambahkan objek pendukung seperti VIEW, FUNCTION, PROCEDURE, TRIGGER, tabel sesi, dan role.
 
-1. Salin folder `FreezieMart_25_Fitur` ke:
+Karena itu, sebelum menjalankan `FreezieMart_25_Fitur.sql`, kelompok harus menyediakan dan mengimpor terlebih dahulu file SQL database dasar hasil normalisasi yang berisi 16 tabel utama. File database dasar tersebut tidak terdapat di repository ini. Minta file tersebut kepada ketua kelompok/pengelola database.
 
-```text
-C:\xampp\htdocs\
-```
+### 1. Jalankan MySQL/MariaDB
 
-2. Pastikan susunan foldernya seperti berikut:
+Buka control panel XAMPP/MAMP dan aktifkan MySQL. Aktifkan Apache juga untuk menjalankan aplikasi.
 
-```text
-C:\xampp\htdocs\FreezieMart_25_Fitur\
-```
+### 2. Buat database
 
-3. Buka XAMPP Control Panel.
-4. Jalankan **Apache** dan **MySQL**.
+Buka phpMyAdmin:
+- XAMPP: `http://localhost/phpmyadmin`
+- MAMP: biasanya `http://localhost:8888/phpMyAdmin` (ikuti port MAMP).
 
-### MAMP (macOS)
-
-1. Salin folder `FreezieMart_25_Fitur` ke document root MAMP. Lokasi default yang umum digunakan:
-
-```text
-/Applications/MAMP/htdocs/
-```
-
-2. Jalankan server Apache dan MySQL dari MAMP.
-3. Jika port Apache bukan `8888`, gunakan port yang tampil pada pengaturan MAMP.
-
-### Linux (Apache)
-
-Salin folder proyek ke document root Apache, misalnya:
-
-```text
-/var/www/html/FreezieMart_25_Fitur/
-```
-
-Atur kepemilikan dan izin folder sesuai konfigurasi Apache pada komputer masing-masing.
-
----
-
-## 5. Menyiapkan database
-
-Database proyek terdiri dari dua tahap: **database utama hasil normalisasi** dan **skrip fitur FreezieMart**.
-
-### Tahap A — Buat database
-
-1. Buka phpMyAdmin. Umumnya:
-   - XAMPP: `http://localhost/phpmyadmin`
-   - MAMP: `http://localhost:8888/phpMyAdmin` (port dapat berbeda).
-2. Buat database dengan nama:
+Buat database dengan nama:
 
 ```text
 freeziemart
 ```
 
-3. Gunakan charset `utf8mb4` dan collation yang tersedia pada server, misalnya `utf8mb4_unicode_ci`.
+Gunakan charset `utf8mb4`. Samakan nama database ini dengan konfigurasi PHP dan perintah `USE freeziemart` di skrip SQL.
 
-### Tahap B — Import database utama
+### 3. Import database dasar hasil normalisasi
 
-Jika database utama belum ada isinya:
+1. Pilih database `freeziemart` di phpMyAdmin.
+2. Buka tab **Import**.
+3. Pilih file SQL database dasar hasil normalisasi (16 tabel) dari ketua kelompok.
+4. Jalankan import.
+5. Pastikan tabel utama seperti `Admin`, `Pegawai`, `Jabatan`, `Produk`, `Kategori_Produk`, `Pelanggan`, `Pemasok`, `Pembelian`, `Detail_Pembelian`, `Transaksi`, `Detail_Transaksi`, `Pembayaran`, `Gudang`, `Stok_Gudang`, `Lokasi_Pajang`, dan `Stok_Pajang` tersedia.
+
+Nama dan struktur tabel harus sesuai dengan yang dirujuk oleh aplikasi serta skrip fitur.
+
+### 4. Import skrip 25 fitur
+
+Setelah database dasar berhasil diimpor:
 
 1. Pilih database `freeziemart`.
 2. Buka tab **Import**.
-3. Pilih file SQL database utama hasil normalisasi yang dibagikan oleh ketua kelompok.
+3. Pilih `FreezieMart_25_Fitur.sql` dari repository.
 4. Jalankan import.
-5. Pastikan tabel-tabel utama berhasil dibuat.
+5. Periksa pesan hasil import dan pastikan VIEW, FUNCTION, PROCEDURE, TRIGGER, serta tabel pendukung berhasil dibuat.
 
-Database utama harus sudah berisi tabel-tabel hasil normalisasi sebelum skrip fitur dijalankan. Skrip fitur tidak menggantikan import database utama.
+Alternatif melalui terminal:
 
-### Tahap C — Import skrip 25 fitur
+```bash
+mysql -u root -p freeziemart < FreezieMart_25_Fitur.sql
+```
 
-1. Pilih database `freeziemart`.
-2. Buka tab **Import**.
-3. Pilih file `FreezieMart_25_Fitur.sql`.
-4. Jalankan import.
-5. Periksa apakah objek pendukung berhasil dibuat, seperti view, procedure, function, trigger, tabel sesi, dan log aktivitas.
+Sesuaikan username, host, dan password MySQL lokal.
 
-**Penting:**
-- Buat backup database sebelum import atau menjalankan ulang skrip.
-- Skrip fitur ditujukan untuk database utama yang sudah dinormalisasi.
-- Jika skrip pernah dijalankan, jangan mengulang import secara sembarangan. Beberapa objek seperti trigger/procedure dapat sudah ada dan menyebabkan pesan bahwa objek tersebut telah dibuat.
-- Gunakan MariaDB 10.4+ atau MySQL 8+ sesuai target skrip. Perbedaan versi server dapat menyebabkan sintaks tertentu tidak didukung.
-- Nama database pada baris `USE freeziemart;` di file SQL harus sesuai dengan nama database yang dibuat.
+**Perhatian:**
+- Backup database sebelum menjalankan skrip.
+- Jangan menjalankan ulang skrip secara membabi buta. Jika objek sudah ada, beberapa perintah `CREATE` dapat menghasilkan error karena objek tersebut telah dibuat.
+- Skrip menggunakan `CREATE ROLE` dan `GRANT`. Hak untuk menjalankan perintah tersebut bergantung pada versi dan privilege akun database.
+- Jika terjadi error, simpan pesan error lengkap dan diskusikan dengan pengelola database. Jangan menghapus tabel utama untuk mengatasi error tanpa backup.
 
-### Tahap D — Samakan nama database pada konfigurasi PHP
+---
 
-Buka:
+## Konfigurasi Koneksi
+
+Di repository tersedia:
+
+```text
+config/database.example.php
+```
+
+Buat salinannya dengan nama:
 
 ```text
 config/database.php
 ```
 
-Sesuaikan host, nama database, username, dan password database dengan instalasi lokal anggota. Contoh:
+Jangan mengubah atau menghapus file contoh. `database.php` adalah konfigurasi lokal yang tidak boleh di-commit.
+
+Contoh isi `config/database.php`:
 
 ```php
 <?php
@@ -213,122 +276,82 @@ try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
     http_response_code(500);
-    exit('Koneksi database gagal. Periksa konfigurasi database.');
+    exit('Koneksi database gagal.');
 }
 ```
 
-Contoh di atas hanya contoh konfigurasi lokal. Pada komputer masing-masing, username dan password dapat berbeda. **Jangan commit password asli ke GitHub.** Untuk repository publik, gunakan konfigurasi lokal yang tidak dilacak Git atau environment variables.
+Nilai di atas hanya contoh untuk lingkungan lokal. Pada beberapa instalasi, username, password, host, atau port MySQL bisa berbeda. Sesuaikan dengan pengaturan komputer sendiri.
 
-> Perhatikan kapitalisasi nama database. Pada beberapa sistem operasi, nama database dapat bersifat case-sensitive. Samakan nilai `$db` dengan nama database yang benar-benar dibuat.
-
----
-
-## 6. Menjalankan aplikasi
-
-Setelah Apache dan MySQL aktif, buka browser:
-
-```text
-http://localhost/FreezieMart_25_Fitur/
-```
-
-atau langsung:
-
-```text
-http://localhost/FreezieMart_25_Fitur/login.php
-```
-
-Untuk MAMP, URL umumnya:
-
-```text
-http://localhost:8888/FreezieMart_25_Fitur/
-```
-
-Gunakan port sesuai konfigurasi web server masing-masing.
-
-Jika halaman tidak terbuka:
-- Pastikan Apache aktif.
-- Pastikan folder proyek berada di document root yang benar.
-- Pastikan URL dan port sesuai.
-- Pastikan file `index.php` berada di dalam folder proyek.
+**Jangan pernah commit `config/database.php`, password database, token, atau kredensial lain ke GitHub.** Jika kredensial pernah terlanjur terunggah, ganti password tersebut.
 
 ---
 
-## 7. Akun login dan password
+## Menjalankan Aplikasi
 
-Login menggunakan akun yang tersimpan pada tabel `Admin` atau `Pegawai`.
+1. Pastikan Apache dan MySQL/MariaDB aktif.
+2. Pastikan database dasar dan skrip fitur sudah diimpor.
+3. Pastikan `config/database.php` sudah dibuat dan benar.
+4. Buka browser.
 
-- Username admin diambil dari `Username_Admin`.
-- Username pegawai diambil dari `Username_Pegawai`.
-- Password diverifikasi menggunakan `password_verify()`, sehingga kolom password harus berisi hash yang dibuat dengan `password_hash()`.
-
-Jangan mengasumsikan password akun dari contoh atau screenshot akan berlaku pada database anggota. Gunakan akun yang memang tersedia pada database kelompok.
-
-Jika belum ada akun yang dapat digunakan:
-1. Minta ketua kelompok atau pengelola database menyiapkan akun uji.
-2. Pastikan password tersimpan sebagai hash `password_hash()`, bukan teks biasa.
-3. Pastikan akun pegawai memiliki jabatan yang sesuai pada tabel `Jabatan`.
-
-### Peran pengguna
-
-Hak akses aplikasi diatur pada `config/app.php`. Secara umum:
-- **ADMIN**: akses penuh berdasarkan aturan aplikasi.
-- **KASIR**: dashboard, katalog, POS, transaksi, struk, dan laporan penjualan.
-- **GUDANG**: dashboard, katalog, persediaan, pembelian (baca), kedaluwarsa, dan stok.
-- **STAF PENGADAAN**: dashboard, katalog, pembelian (baca), dan persediaan.
-
-Hak akses aktual mengikuti pemetaan permission di `config/app.php`. Jika mengubah nama role/jabatan pada database, periksa juga pemetaan tersebut.
-
----
-
-## 8. Struktur folder penting
+URL umum XAMPP:
 
 ```text
-FreezieMart_25_Fitur/
-├── assets/
-│   ├── css/
-│   │   └── style.css       # Tampilan dan responsive layout
-│   └── js/
-│       └── app.js          # Interaksi sisi browser
-├── config/
-│   ├── app.php             # Session, autentikasi, role, permission, CSRF
-│   └── database.php        # Koneksi PDO ke MySQL/MariaDB
-├── includes/
-│   ├── header.php          # Header dan navigasi bersama
-│   └── footer.php          # Footer dan penutup layout
-├── activity.php            # Log aktivitas
-├── dashboard.php           # Dashboard
-├── index.php               # Pengarah ke dashboard
-├── inventory.php           # Persediaan
-├── login.php               # Login
-├── logout.php              # Logout
-├── pos.php                 # Halaman kasir/POS
-├── process_checkout.php    # Proses checkout ke database
-├── products.php            # Katalog produk
-├── purchases.php           # Informasi pembelian
-├── receipt.php             # Bukti transaksi
-├── reports.php             # Laporan
-├── transactions.php        # Riwayat transaksi
-├── users.php               # Pengelolaan pengguna
-├── FreezieMart_25_Fitur.sql # View, procedure, trigger, dan objek fitur
-└── README.md               # Panduan proyek
+http://localhost/FreezieMart/
 ```
+
+URL umum MAMP:
+
+```text
+http://localhost:8888/FreezieMart/
+```
+
+Jika port MAMP berbeda, gunakan port yang ditampilkan di aplikasi MAMP.
+
+`index.php` mengarahkan pengguna ke `dashboard.php`. Jika belum login, aplikasi akan mengarahkan pengguna ke halaman login.
 
 ---
 
-## 9. Alur kerja kolaborasi GitHub
+## Login dan Hak Akses
 
-Agar perubahan anggota tidak saling menimpa, sebaiknya setiap anggota mengerjakan branch masing-masing.
+Halaman login:
 
-### Sebelum mulai bekerja
+```text
+http://localhost/FreezieMart/login.php
+```
 
-Ambil perubahan terbaru:
+Autentikasi membaca akun dari tabel `Admin` dan `Pegawai`. Password diverifikasi dengan `password_verify()`, sehingga nilai password pada database harus berupa hash yang sesuai, bukan password teks biasa.
+
+README ini tidak menetapkan username atau password contoh karena akun yang tersedia bergantung pada data di database dasar kelompok. Minta akun uji yang valid kepada ketua/pengelola database.
+
+Pemetaan izin halaman diatur dalam `config/app.php`:
+
+| Role aplikasi | Akses yang dipetakan |
+|---|---|
+| ADMIN | Semua permission aplikasi |
+| KASIR | Dashboard, produk, POS, transaksi, struk, laporan penjualan |
+| GUDANG | Dashboard, produk, persediaan, pembelian (baca), kedaluwarsa, stok |
+| STAF PENGADAAN | Dashboard, produk, pembelian (baca), persediaan |
+
+Role pegawai diperoleh dari nama jabatan pada tabel `Jabatan`. Jika role atau nama jabatan di database diubah, periksa pemetaan permission di `config/app.php`.
+
+---
+
+## Kolaborasi dengan GitHub
+
+Agar pekerjaan anggota tidak saling menimpa, gunakan branch masing-masing dan ajukan Pull Request.
+
+### 1. Sebelum mulai bekerja
+
+Pindah ke branch utama dan ambil perubahan terbaru:
 
 ```bash
 git checkout main
 git pull origin main
 ```
 
-Buat branch untuk tugas:
+### 2. Buat branch pekerjaan
+
+Gunakan nama branch yang menjelaskan tugas:
 
 ```bash
 git checkout -b fitur/nama-fitur
@@ -337,10 +360,10 @@ git checkout -b fitur/nama-fitur
 Contoh:
 
 ```bash
-git checkout -b fitur/perbaikan-dashboard
+git checkout -b fitur/perbaikan-pos
 ```
 
-### Setelah selesai mengubah kode
+### 3. Simpan perubahan
 
 Periksa file yang berubah:
 
@@ -348,62 +371,67 @@ Periksa file yang berubah:
 git status
 ```
 
-Tambahkan file yang memang ingin dikirim:
+Tambahkan perubahan:
 
 ```bash
 git add .
 ```
 
-Buat commit:
+Buat commit dengan pesan yang jelas:
 
 ```bash
-git commit -m "Perbaiki tampilan dashboard"
+git commit -m "Perbaiki proses checkout POS"
 ```
 
-Kirim branch ke GitHub:
+### 4. Push branch ke GitHub
 
 ```bash
-git push -u origin fitur/nama-fitur
+git push -u origin fitur/perbaikan-pos
 ```
 
-### Buat Pull Request
+### 5. Buat Pull Request
 
-1. Buka repository di GitHub.
-2. Pilih **Compare & pull request**.
-3. Pastikan base branch adalah `main`.
-4. Tulis ringkasan perubahan dan cara mengujinya.
+1. Buka repository GitHub.
+2. Pilih tombol **Compare & pull request** atau menu Pull requests.
+3. Pastikan branch tujuan (base) adalah `main`.
+4. Jelaskan perubahan dan cara mengujinya.
 5. Buat Pull Request.
-6. Minta anggota lain memeriksa perubahan sebelum di-merge.
+6. Minta anggota lain meninjau.
+7. Setelah disetujui, gabungkan (merge) ke `main`.
 
-Setelah Pull Request di-merge, anggota lain dapat mengambil versi terbaru:
+Setelah perubahan digabung, anggota lain memperbarui salinan lokal:
 
 ```bash
 git checkout main
 git pull origin main
 ```
 
-**Hindari mengerjakan langsung di branch `main` secara bersamaan.** Gunakan branch dan Pull Request agar perubahan lebih mudah ditinjau dan konflik lebih terkendali.
+**Jangan mengerjakan langsung di branch `main` secara bersamaan.**
 
 ---
 
-## 10. Aturan penting saat mengerjakan proyek bersama
+## Aturan Kerja Kelompok
 
-1. Jangan mengubah struktur tabel atau nama kolom tanpa koordinasi dengan anggota lain.
-2. Jika ada perubahan database, sertakan file SQL perubahan/migrasi dan tulis instruksi menjalankannya.
-3. Jangan mengirim file database lokal berisi data pribadi atau kredensial.
-4. Jangan commit password, token, atau konfigurasi rahasia.
-5. Jangan menghapus file atau mengubah konfigurasi bersama tanpa memberi tahu anggota lain.
-6. Sebelum mengedit file yang sama, koordinasikan siapa yang mengerjakannya.
-7. Uji perubahan pada database lokal sebelum membuat Pull Request.
-8. Sertakan screenshot jika perubahan menyangkut tampilan.
-9. Jangan mengubah database bersama secara langsung tanpa backup dan persetujuan kelompok.
+1. Koordinasikan pembagian halaman/fitur agar dua orang tidak mengubah file yang sama pada waktu bersamaan.
+2. Jangan mengubah nama tabel, kolom, primary key, atau foreign key tanpa persetujuan kelompok.
+3. Perubahan struktur database harus disertai skrip SQL perubahan/migrasi dan instruksi menjalankannya.
+4. Jangan commit `config/database.php` atau kredensial.
+5. Jangan memasukkan data pelanggan asli atau data sensitif ke repository.
+6. Uji perubahan di database lokal sebelum membuat Pull Request.
+7. Jelaskan perubahan yang dibuat pada deskripsi Pull Request.
+8. Backup database sebelum perubahan skema.
+9. Jika mengubah `config/app.php`, periksa kembali akses semua role agar tidak menimbulkan error 403.
+10. Jangan menghapus pemeriksaan autentikasi, permission, atau CSRF hanya untuk menghilangkan error.
 
 ### Jika terjadi merge conflict
 
-1. Jalankan `git status` untuk melihat file yang konflik.
-2. Buka file yang ditandai konflik.
-3. Pilih dan gabungkan perubahan yang benar; jangan langsung menghapus perubahan anggota lain.
-4. Setelah konflik selesai:
+Periksa file yang konflik:
+
+```bash
+git status
+```
+
+Buka file tersebut dan gabungkan perubahan dengan hati-hati. Setelah selesai:
 
 ```bash
 git add .
@@ -411,106 +439,101 @@ git commit
 git push
 ```
 
-Jika belum yakin menyelesaikan konflik, minta bantuan anggota yang mengubah file tersebut.
+Jika ragu, koordinasikan dengan anggota yang mengubah bagian tersebut.
 
 ---
 
-## 11. Troubleshooting
+## Troubleshooting
 
-### A. `Koneksi database gagal`
+### Koneksi database gagal
 
 Periksa:
-- MySQL/MariaDB sudah berjalan.
-- Host, nama database, username, dan password di `config/database.php` benar.
-- Database `freeziemart` sudah dibuat dan sudah diimport.
+- MySQL/MariaDB sedang berjalan.
+- Database `freeziemart` sudah dibuat.
+- Nama database, host, username, dan password di `config/database.php` benar.
 - Ekstensi PHP `pdo_mysql` aktif.
+- Database dasar dan tabel-tabelnya sudah diimpor.
 
-### B. `404 Not Found`
-
-Periksa:
-- Folder proyek berada di document root Apache.
-- Nama folder pada URL sama dengan nama folder proyek.
-- Apache berjalan pada port yang benar.
-
-### C. `403 - Anda tidak memiliki hak akses untuk halaman ini`
+### Halaman 404
 
 Periksa:
-- Akun yang digunakan memiliki role/jabatan yang sesuai.
-- Nilai jabatan di tabel `Jabatan` sesuai dengan pemetaan permission di `config/app.php`.
-- Halaman yang dibuka memang diizinkan untuk role tersebut.
+- Folder `FreezieMart` berada di document root Apache.
+- Nama folder di URL sama dengan nama folder proyek.
+- Apache berjalan dan port URL benar.
 
-Jangan mengatasi 403 dengan menghapus pemeriksaan permission. Perbaiki pemetaan hak akses sesuai kebutuhan aplikasi.
+### Error 403 — tidak memiliki hak akses
 
-### D. `419 - Token form tidak valid`
+Periksa role akun pegawai pada tabel `Jabatan` dan pemetaan permission di `config/app.php`. Jangan menghapus pemeriksaan akses sebagai jalan pintas.
 
-Muat ulang halaman, login kembali jika sesi sudah berakhir, lalu ulangi tindakan.
+### Error 419 — token form tidak valid
 
-### E. Error tabel, view, atau kolom tidak ditemukan
+Muat ulang halaman dan login kembali jika sesi sudah berakhir, lalu ulangi tindakan.
 
-Periksa urutan setup database:
-1. Database utama hasil normalisasi sudah diimport.
-2. Skrip `FreezieMart_25_Fitur.sql` sudah dijalankan pada database yang benar.
-3. Nama tabel dan kolom sesuai dengan versi SQL yang digunakan aplikasi.
+### Tabel, view, procedure, atau kolom tidak ditemukan
 
-### F. Error collation atau `Illegal mix of collations`
+Periksa urutan import:
+1. Database dasar hasil normalisasi (16 tabel).
+2. `FreezieMart_25_Fitur.sql`.
 
-Error ini biasanya terjadi karena perbandingan teks menggunakan collation yang berbeda. Pastikan database, tabel, kolom, dan koneksi menggunakan charset/collation yang kompatibel. Backup database sebelum mengubah collation, dan koordinasikan perubahan dengan kelompok.
+Pastikan kedua skrip dijalankan pada database `freeziemart` dan struktur tabel sesuai dengan versi proyek.
 
-### G. Checkout gagal
+### Error collation / Illegal mix of collations
+
+Pastikan charset dan collation database, tabel, kolom, serta koneksi menggunakan pengaturan yang kompatibel. Backup sebelum mengubah collation.
+
+### Checkout gagal
 
 Periksa:
-- Akun yang login adalah akun pegawai/kasir yang memiliki permission POS.
-- Produk memiliki stok yang cukup di lokasi pajang atau gudang.
-- Tabel transaksi, detail transaksi, dan pembayaran sudah sesuai dengan struktur database.
-- Database menggunakan InnoDB agar transaksi dapat di-commit/rollback.
+- Pengguna sudah login dan memiliki izin POS.
+- Produk dan stok tersedia.
+- Struktur tabel transaksi, detail transaksi, pembayaran, dan stok sesuai dengan database dasar.
+- Tabel yang terlibat mendukung transaksi InnoDB.
+- Lihat pesan error server/log untuk mengetahui penyebab sebenarnya; jangan menampilkan kredensial atau detail sensitif ke pengguna.
 
 ---
 
-## 12. Hosting dan akses dari perangkat anggota
+## Hosting
 
-Untuk versi PHP + MySQL/MariaDB ini, pilih layanan hosting yang secara eksplisit mendukung:
-- PHP 8.1+.
-- MySQL/MariaDB.
-- Database dan user database.
-- HTTPS.
-- Pengaturan environment/config rahasia.
+Untuk menjalankan aplikasi ini secara online, gunakan hosting yang secara eksplisit mendukung PHP dan MySQL/MariaDB. GitHub hanya menyimpan source code; GitHub Pages tidak menjalankan PHP dan MySQL.
 
-**GitHub Pages tidak dapat menjalankan PHP dan MySQL. Vercel juga bukan pilihan langsung yang sederhana untuk aplikasi PHP tradisional ini.** Keduanya dapat dipakai untuk menyimpan repository, tetapi aplikasi perlu ditempatkan pada hosting PHP.
+Sebelum deploy:
+1. Pastikan aplikasi berjalan stabil di lokal.
+2. Pilih hosting yang mendukung versi PHP dan database yang dibutuhkan.
+3. Buat database dan user database pada hosting.
+4. Import database dasar hasil normalisasi, kemudian `FreezieMart_25_Fitur.sql`.
+5. Atur kredensial database di server, bukan di repository.
+6. Aktifkan HTTPS.
+7. Uji login, role, POS, checkout, stok, laporan, dan logout.
+8. Siapkan backup database berkala.
 
-Jika aplikasi sudah dipasang pada hosting:
-1. Deploy file proyek ke hosting.
-2. Buat database MySQL/MariaDB pada hosting.
-3. Import database utama dan skrip fitur sesuai urutan di atas.
-4. Atur kredensial database melalui konfigurasi server.
-5. Aktifkan HTTPS.
-6. Bagikan URL aplikasi kepada anggota.
-7. Buat akun login terpisah untuk setiap anggota.
-
-Dengan begitu, anggota dapat membuka aplikasi dari laptop atau ponsel melalui URL yang sama. Jika masih berjalan lokal di laptop ketua, anggota lain tidak otomatis dapat mengaksesnya melalui internet.
+Jika semua anggota perlu melihat data transaksi yang sama, aplikasi online harus terhubung ke satu database pusat. Database lokal pada laptop masing-masing tidak otomatis tersinkronisasi.
 
 ---
 
-## 13. Checklist singkat anggota baru
+## Checklist Anggota Baru
 
-- [ ] Sudah menerima akses Collaborator repository GitHub.
+- [ ] Sudah menerima undangan Collaborator GitHub.
 - [ ] Sudah meng-install PHP/Apache/MySQL atau XAMPP/MAMP.
-- [ ] Sudah clone repository.
-- [ ] Folder proyek sudah ditempatkan di document root.
-- [ ] Database utama hasil normalisasi sudah diimport.
-- [ ] Skrip `FreezieMart_25_Fitur.sql` sudah dijalankan.
-- [ ] `config/database.php` sudah disesuaikan dengan database lokal.
-- [ ] Aplikasi berhasil dibuka melalui browser.
-- [ ] Sudah berhasil login menggunakan akun uji.
-- [ ] Sudah memahami alur branch, commit, push, dan Pull Request.
+- [ ] Sudah clone repository `https://github.com/tiarasyahla/FreezieMart.git`.
+- [ ] Sudah menempatkan folder di document root.
+- [ ] Sudah memperoleh file SQL database dasar hasil normalisasi (16 tabel).
+- [ ] Sudah membuat database `freeziemart`.
+- [ ] Sudah mengimpor database dasar.
+- [ ] Sudah mengimpor `FreezieMart_25_Fitur.sql`.
+- [ ] Sudah menyalin `config/database.example.php` menjadi `config/database.php`.
+- [ ] Sudah mengatur koneksi database lokal.
+- [ ] Aplikasi berhasil dibuka di browser.
+- [ ] Sudah berhasil login dengan akun uji.
+- [ ] Sudah memahami branch, commit, push, dan Pull Request.
 
 ---
 
-## 14. Catatan keamanan
+## Keamanan
 
-- Jangan gunakan kredensial database contoh untuk server publik.
-- Jangan menyimpan password database atau password akun dalam repository.
-- Jangan menampilkan detail exception database kepada pengguna aplikasi.
-- Gunakan HTTPS saat aplikasi online.
-- Gunakan akun database dengan hak akses minimum yang diperlukan.
-- Lakukan backup database secara berkala.
-- Gunakan akun uji, bukan data pelanggan atau transaksi asli, selama pengembangan.
+- Jangan commit password atau kredensial database.
+- Jangan gunakan akun database administrator untuk aplikasi hosting jika tidak diperlukan.
+- Gunakan HTTPS untuk aplikasi online.
+- Batasi hak akses user database sesuai kebutuhan aplikasi.
+- Gunakan akun uji selama pengembangan.
+- Backup database secara berkala.
+- Jangan mengunggah data pribadi pelanggan ke repository.
