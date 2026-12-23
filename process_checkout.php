@@ -267,29 +267,21 @@ try {
             Kode_QRIS,
             Waktu_Kadaluarsa
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)'
+        VALUES (
+            ?, ?, ?, ?, ?, ?,
+            IF(? = 1, DATE_ADD(NOW(), INTERVAL 10 SECOND), NULL)
+        )'
     );
-
-    if ($method === 'QRIS') {
-        $pay->execute([
-            $paymentId,
-            $method,
-            0,
-            0,
-            $paymentStatus,
-            $qrisCode,
-            date('Y-m-d H:i:s', time() + 10)
-        ]);
-    } else {
-        $pay->execute([
-            $paymentId,
-            $method,
-            $received,
-            $change,
-            $paymentStatus,
-            null,
-            null
-        ]);
+    
+    $pay->execute([
+        $paymentId,
+        $method,
+        $received,
+        $change,
+        $paymentStatus,
+        $qrisCode,
+        $method === 'QRIS' ? 1 : 0
+    ]);
     }
 
     // Simpan transaksi.
