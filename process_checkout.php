@@ -282,7 +282,7 @@ try {
         $qrisCode,
         $method === 'QRIS' ? 1 : 0
     ]);
-    }
+    
 
     // Simpan transaksi.
     $sale = $pdo->prepare(

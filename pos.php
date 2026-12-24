@@ -786,6 +786,9 @@ function showQrisModal(result) {
     const verifyButton = modal.querySelector('#verifyQrisButton');
 
     let verifying = false;
+    let timer = null;
+
+function updateTimer() {
 
     function updateTimer() {
       const remaining = Math.max(
@@ -806,7 +809,7 @@ function showQrisModal(result) {
     }
 
     updateTimer();
-    const timer = setInterval(updateTimer, 250);
+    timer = setInterval(updateTimer, 250);
 
     verifyButton.addEventListener('click', async () => {
       if (verifying || verifyButton.disabled) return;
@@ -949,18 +952,47 @@ try {
     );
 }
 
-    // Tunai dan debit langsung selesai.
+if (!response.ok || !result.success) {
+    throw new Error(result.message || 'Checkout gagal.');
+}
+
+// KHUSUS QRIS
+if (method === 'QRIS') {
+    // Tampilkan QR Code dan timer 10 detik.
+    const verification = await showQrisModal(result);
+
+    if (!verification || !verification.success) {
+        throw new Error(
+            verification?.message || 'Verifikasi QRIS gagal.'
+        );
+    }
+
     await showPopup(
-      'Pembayaran berhasil!\nNo. transaksi: ' +
-      result.transaction_id +
-      '\nKembalian: ' + money(result.change),
-      false,
-      'Transaksi Berhasil',
-      'Lihat Struk'
+        'Pembayaran QRIS berhasil diverifikasi!\n' +
+        'No. transaksi: ' + result.transaction_id,
+        false,
+        'Transaksi Berhasil',
+        'Lihat Struk'
     );
 
     window.location.href =
-      'receipt.php?no=' + encodeURIComponent(result.transaction_id);
+        'receipt.php?no=' + encodeURIComponent(result.transaction_id);
+
+    return;
+}
+
+// KHUSUS TUNAI DAN DEBIT
+await showPopup(
+    'Pembayaran berhasil!\nNo. transaksi: ' +
+    result.transaction_id +
+    '\nKembalian: ' + money(result.change),
+    false,
+    'Transaksi Berhasil',
+    'Lihat Struk'
+);
+
+window.location.href =
+    'receipt.php?no=' + encodeURIComponent(result.transaction_id);
 
   } catch (error) {
     await showPopup(
