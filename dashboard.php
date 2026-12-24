@@ -1,6 +1,7 @@
 <?php
 require 'config/database.php';
 require 'config/app.php';
+require_once 'includes/product_image.php';
 
 require_login();
 
@@ -153,8 +154,9 @@ require 'includes/header.php';
       <?php foreach ($best as $i => $b): ?>
         <div class="product-mini">
           <img
-            src="<?= h($i % 2 ? 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=120&h=120&fit=crop' : 'https://images.unsplash.com/photo-1562802378-063ec186a863?w=120&h=120&fit=crop') ?>"
-            alt="Produk frozen food"
+            src="<?= h(product_image($b)) ?>"
+            alt="<?= h($b['Nama_Produk']) ?>"
+            onerror="this.onerror=null;this.src='https://placehold.co/120x120?text=Produk';"
           >
           <div>
             <b><?= h($b['Nama_Produk']) ?></b>
