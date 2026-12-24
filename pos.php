@@ -928,29 +928,26 @@ checkoutButton.addEventListener('click', async () => {
       }
     });
 
-    const result = await response.json();
+    const responseText = await response.text();
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || 'Checkout gagal.');
-    }
+let result;
 
-    // Jika QRIS, tampilkan QR dan tunggu verifikasi.
-    if (method === 'QRIS') {
-      const verified = await showQrisModal(result);
+try {
+    result = JSON.parse(responseText);
+} catch (error) {
+    console.error('PHP Response:', responseText);
 
-      await showPopup(
-        'Pembayaran QRIS berhasil diverifikasi!\nNo. transaksi: ' +
-        verified.transaction_id,
-        false,
-        'Pembayaran Berhasil',
-        'Lihat Struk'
-      );
+    const cleanError = responseText
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .trim();
 
-      window.location.href =
-        'receipt.php?no=' + encodeURIComponent(verified.transaction_id);
-
-      return;
-    }
+    throw new Error(
+        'Error PHP: ' + cleanError.substring(0, 1000)
+    );
+}
 
     // Tunai dan debit langsung selesai.
     await showPopup(
