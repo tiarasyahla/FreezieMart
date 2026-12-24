@@ -31,21 +31,28 @@ function role(): string
  * Akun yang berasal dari tabel Admin selalu mendapat role ADMIN,
  * terlepas dari isi Role_Admin (Super Admin, Admin Operasional, dll.).
  */
+
 function can(string $permission): bool
 {
     $currentRole = role();
 
-    if ($currentRole === 'ADMIN') {
-        return true;
-    }
-
     $permissions = [
+        'ADMIN' => [
+            'dashboard', 'products', 'inventory', 'purchases_read',
+            'transactions', 'reports_sales', 'users', 'activity',
+            'expiry', 'stock'
+        ],
+
         'KASIR' => [
-            'dashboard', 'products', 'pos', 'transactions', 'receipt', 'reports_sales'
+            'dashboard', 'products', 'pos', 'transactions',
+            'receipt', 'reports_sales'
         ],
+
         'GUDANG' => [
-            'dashboard', 'products', 'inventory', 'purchases_read', 'expiry', 'stock'
+            'dashboard', 'products', 'inventory', 'purchases_read',
+            'expiry', 'stock'
         ],
+
         'STAF PENGADAAN' => [
             'dashboard', 'products', 'purchases_read', 'inventory'
         ],

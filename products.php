@@ -43,9 +43,11 @@ require 'includes/header.php';
     <p>Temukan dan pantau produk frozen food yang tersedia di toko.</p>
   </div>
 
-  <a class="primary-btn" href="pos.php">
-    <i data-lucide="shopping-cart"></i> Buka Kasir
-  </a>
+  <?php if (can('pos')): ?>
+    <a class="primary-btn" href="pos.php">
+      <i data-lucide="shopping-cart"></i> Buka Kasir
+    </a>
+  <?php endif; ?>
 </div>
 
 <!-- Katalog Panel -->
@@ -130,13 +132,15 @@ require 'includes/header.php';
                 Rp <?= number_format((float) $r['Harga_Jual'], 0, ',', '.') ?>
               </span>
 
-              <a
-                class="add-product"
-                href="pos.php?produk=<?= urlencode($r['Kode_Produk']) ?>"
-                title="Tambah ke transaksi"
-              >
-                <i data-lucide="plus"></i>
-              </a>
+              <?php if (can('pos')): ?>
+                <a
+                  class="add-product"
+                  href="pos.php?produk=<?= urlencode($r['Kode_Produk']) ?>"
+                  title="Tambah ke transaksi"
+                >
+                  <i data-lucide="plus"></i>
+                </a>
+              <?php endif; ?>
 
             </div>
 

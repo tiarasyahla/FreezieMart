@@ -54,6 +54,7 @@ $max = max(1, ...array_column($week, 'value'));
 require 'includes/header.php';
 ?>
 
+
 <!-- Page Heading -->
 <div class="page-heading">
   <div>
@@ -61,10 +62,8 @@ require 'includes/header.php';
     <h1>Dashboard</h1>
     <p>Selamat datang kembali, <?= h($_SESSION['user']['nama']) ?>. Berikut ringkasan operasional FreezieMart.</p>
   </div>
-  <a class="primary-btn" href="pos.php">
-    <i data-lucide="plus"></i> Transaksi Baru
-  </a>
 </div>
+
 
 <!-- Stats Grid -->
 <div class="stats-grid">
