@@ -787,29 +787,27 @@ function showQrisModal(result) {
 
     let verifying = false;
     let timer = null;
+    
+  function updateTimer() {
+  const remaining = Math.max(
+    0,
+    Math.ceil(Number(result.expires_at) - Date.now() / 1000)
+  );
 
-function updateTimer() {
+  timerElement.textContent = '00:' + String(remaining).padStart(2, '0');
 
-    function updateTimer() {
-      const remaining = Math.max(
-        0,
-        Math.ceil(Number(result.expires_at) - Date.now() / 1000)
-      );
+  if (remaining <= 0) {
+    clearInterval(timer);
 
-      timerElement.textContent = '00:' + String(remaining).padStart(2, '0');
+    timerElement.textContent = '00:00';
+    statusElement.textContent = 'Waktu selesai. Silakan verifikasi pembayaran.';
+    verifyButton.disabled = false;
+    verifyButton.textContent = 'Verifikasi Pembayaran';
+  }
+}
 
-      if (remaining <= 0) {
-        clearInterval(timer);
-
-        timerElement.textContent = '00:00';
-        statusElement.textContent = 'Waktu selesai. Silakan verifikasi pembayaran.';
-        verifyButton.disabled = false;
-        verifyButton.textContent = 'Verifikasi Pembayaran';
-      }
-    }
-
-    updateTimer();
-    timer = setInterval(updateTimer, 250);
+updateTimer();
+timer = setInterval(updateTimer, 250);
 
     verifyButton.addEventListener('click', async () => {
       if (verifying || verifyButton.disabled) return;
