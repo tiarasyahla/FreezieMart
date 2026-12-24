@@ -1,6 +1,7 @@
 <?php
 require 'config/database.php';
 require 'config/app.php';
+require_once 'includes/product_image.php';
 
 /* =========================================================
    VERIFIKASI QRIS - DIGABUNG DI pos.php
@@ -265,16 +266,7 @@ require 'includes/header.php';
     <div class="pos-products" id="posProducts">
       <?php foreach ($rows as $r): ?>
         <?php
-        $name = strtolower(($r['Nama_Produk'] ?? '') . ' ' . ($r['Nama_Kategori'] ?? ''));
-        $img = 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&h=300&fit=crop';
-
-        if (str_contains($name, 'nugget')) {
-            $img = 'https://images.unsplash.com/photo-1562967914-608f82629710?w=400&h=300&fit=crop';
-        } elseif (str_contains($name, 'seafood') || str_contains($name, 'ikan')) {
-            $img = 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=400&h=300&fit=crop';
-        } elseif (str_contains($name, 'sosis')) {
-            $img = 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=300&fit=crop';
-        }
+        $img = product_image($r);
         ?>
         <button
           type="button"
@@ -284,7 +276,7 @@ require 'includes/header.php';
           data-price="<?= h($r['Harga_Jual']) ?>"
           data-stock="<?= h($r['Total_Stok']) ?>"
         >
-          <img src="<?= h($img) ?>" alt="<?= h($r['Nama_Produk']) ?>">
+          <img src="<?= h($img) ?>" alt="<?= h($r['Nama_Produk']) ?>" onerror="this.onerror=null;this.src='https://placehold.co/640x420?text=Foto+Tidak+Tersedia';">
           <span class="pos-stock"><?= h($r['Total_Stok']) ?> tersedia</span>
           <b><?= h($r['Nama_Produk']) ?></b>
           <small><?= h($r['Nama_Kategori'] ?? 'Frozen Food') ?></small>
