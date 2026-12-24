@@ -139,6 +139,123 @@ if (
     ]);
 }
 
+if (($_POST['action'] ?? '') === 'verify_qris') {
+    $transactionId = trim((string)($_POST['transaction_id'] ?? ''));
+
+    if ($transactionId === '') {
+        json_response(422, [
+            'success' => false,
+            'message' => 'Nomor transaksi QRIS tidak valid.'
+        ]);
+    }
+
+    try {
+        $pdo->beginTransaction();
+
+        $findPayment = $pdo->prepare(
+            'SELECT
+                t.No_Transaksi,
+                t.Total_Bayar,
+                p.ID_Pembayaran,
+                p.Metode_Pembayaran,
+                p.Status_Pembayaran,
+                p.Waktu_Kadaluarsa
+             FROM Transaksi t
+             JOIN Pembayaran p ON p.ID_Pembayaran = t.ID_Pembayaran
+             WHERE t.No_Transaksi = ?
+             FOR UPDATE'
+        );
+        $findPayment->execute([$transactionId]);
+        $payment = $findPayment->fetch(PDO::FETCH_ASSOC);
+
+        if (!$payment) {
+            throw new RuntimeException('Transaksi QRIS tidak ditemukan.');
+        }
+
+        if ($payment['Metode_Pembayaran'] !== 'QRIS') {
+            throw new RuntimeException('Transaksi ini bukan pembayaran QRIS.');
+        }
+
+        if ($payment['Status_Pembayaran'] !== 'MENUNGGU_VERIFIKASI') {
+            throw new RuntimeException('Pembayaran QRIS sudah diproses atau tidak dapat diverifikasi.');
+        }
+
+        if (
+            empty($payment['Waktu_Kadaluarsa']) ||
+            strtotime((string)$payment['Waktu_Kadaluarsa']) > time()
+        ) {
+            throw new RuntimeException('Pembayaran QRIS masih dalam proses. Silakan tunggu beberapa saat.');
+        }
+
+        $getDetails = $pdo->prepare(
+            'SELECT d.Kode_Produk, d.Qty, pr.Nama_Produk
+             FROM Detail_Transaksi d
+             JOIN Produk pr ON pr.Kode_Produk = d.Kode_Produk
+             WHERE d.No_Transaksi = ?'
+        );
+        $getDetails->execute([$transactionId]);
+        $details = $getDetails->fetchAll(PDO::FETCH_ASSOC);
+
+        if (!$details) {
+            throw new RuntimeException('Detail transaksi tidak ditemukan.');
+        }
+
+        foreach ($details as $detail) {
+            deduct_pos_stock(
+                $pdo,
+                (string)$detail['Kode_Produk'],
+                (int)$detail['Qty'],
+                (string)$detail['Nama_Produk']
+            );
+        }
+
+        $updatePayment = $pdo->prepare(
+            "UPDATE Pembayaran
+             SET Status_Pembayaran = 'BERHASIL',
+                 Jumlah_Diterima = ?,
+                 Uang_Kembalian = 0
+             WHERE ID_Pembayaran = ?
+               AND Status_Pembayaran = 'MENUNGGU_VERIFIKASI'"
+        );
+        $updatePayment->execute([
+            (float)$payment['Total_Bayar'],
+            $payment['ID_Pembayaran']
+        ]);
+
+        if ($updatePayment->rowCount() !== 1) {
+            throw new RuntimeException('Status pembayaran QRIS gagal diperbarui.');
+        }
+
+        log_activity(
+            $pdo,
+            'VERIFIKASI_QRIS',
+            'Pembayaran QRIS transaksi ' . $transactionId . ' berhasil.'
+        );
+
+        $pdo->commit();
+
+        json_response(200, [
+            'success' => true,
+            'message' => 'Pembayaran QRIS berhasil diverifikasi.',
+            'transaction_id' => $transactionId
+        ]);
+
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        error_log('FreezieMart QRIS verification: ' . $e->getMessage());
+
+        json_response(422, [
+            'success' => false,
+            'message' => $e instanceof PDOException
+                ? 'Verifikasi QRIS gagal karena masalah database.'
+                : $e->getMessage()
+        ]);
+    }
+}
+
 $payload = json_decode((string)($_POST['cart'] ?? ''), true);
 $method = strtoupper(trim((string)($_POST['payment'] ?? '')));
 $customerId = trim((string)($_POST['customer'] ?? ''));

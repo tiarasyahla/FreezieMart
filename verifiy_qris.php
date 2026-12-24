@@ -1,15 +1,21 @@
+
 <?php
 require 'config/database.php';
 require 'config/app.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-function qris_response(int $status, array $data): never {
+function qris_response(int $status, array $data): void
+{
     http_response_code($status);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
+/**
+ * Mengurangi stok pajang terlebih dahulu,
+ * kemudian mengambil kekurangannya dari stok gudang.
+ */
 function deduct_qris_stock(
     PDO $pdo,
     string $code,
@@ -18,28 +24,36 @@ function deduct_qris_stock(
 ): void {
     $remaining = $qty;
 
-    // Stok pajang terlebih dahulu.
+    // Ambil stok pajang.
     $stmt = $pdo->prepare(
         'SELECT ID_Lokasi_Pajang, Stok_di_Pajang
          FROM Stok_Pajang
-         WHERE Kode_Produk = ? AND Stok_di_Pajang > 0
+         WHERE Kode_Produk = ?
+           AND Stok_di_Pajang > 0
          ORDER BY Stok_di_Pajang DESC
          FOR UPDATE'
     );
+
     $stmt->execute([$code]);
 
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $stock) {
-        if ($remaining <= 0) break;
+        if ($remaining <= 0) {
+            break;
+        }
 
-        $take = min($remaining, (int)$stock['Stok_di_Pajang']);
+        $take = min(
+            $remaining,
+            (int)$stock['Stok_di_Pajang']
+        );
 
         $update = $pdo->prepare(
             'UPDATE Stok_Pajang
              SET Stok_di_Pajang = Stok_di_Pajang - ?
              WHERE Kode_Produk = ?
-             AND ID_Lokasi_Pajang = ?
-             AND Stok_di_Pajang >= ?'
+               AND ID_Lokasi_Pajang = ?
+               AND Stok_di_Pajang >= ?'
         );
+
         $update->execute([
             $take,
             $code,
@@ -48,7 +62,9 @@ function deduct_qris_stock(
         ]);
 
         if ($update->rowCount() !== 1) {
-            throw new RuntimeException('Stok pajang berubah. Silakan periksa stok.');
+            throw new RuntimeException(
+                'Stok pajang berubah. Silakan periksa stok.'
+            );
         }
 
         $remaining -= $take;
@@ -59,24 +75,32 @@ function deduct_qris_stock(
         $stmt = $pdo->prepare(
             'SELECT ID_Gudang, Stok_di_Gudang
              FROM Stok_Gudang
-             WHERE Kode_Produk = ? AND Stok_di_Gudang > 0
+             WHERE Kode_Produk = ?
+               AND Stok_di_Gudang > 0
              ORDER BY Stok_di_Gudang DESC
              FOR UPDATE'
         );
+
         $stmt->execute([$code]);
 
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $stock) {
-            if ($remaining <= 0) break;
+            if ($remaining <= 0) {
+                break;
+            }
 
-            $take = min($remaining, (int)$stock['Stok_di_Gudang']);
+            $take = min(
+                $remaining,
+                (int)$stock['Stok_di_Gudang']
+            );
 
             $update = $pdo->prepare(
                 'UPDATE Stok_Gudang
                  SET Stok_di_Gudang = Stok_di_Gudang - ?
                  WHERE Kode_Produk = ?
-                 AND ID_Gudang = ?
-                 AND Stok_di_Gudang >= ?'
+                   AND ID_Gudang = ?
+                   AND Stok_di_Gudang >= ?'
             );
+
             $update->execute([
                 $take,
                 $code,
@@ -85,7 +109,9 @@ function deduct_qris_stock(
             ]);
 
             if ($update->rowCount() !== 1) {
-                throw new RuntimeException('Stok gudang berubah. Silakan periksa stok.');
+                throw new RuntimeException(
+                    'Stok gudang berubah. Silakan periksa stok.'
+                );
             }
 
             $remaining -= $take;
@@ -94,11 +120,13 @@ function deduct_qris_stock(
 
     if ($remaining > 0) {
         throw new RuntimeException(
-            'Stok ' . $productName . ' tidak mencukupi. Pembayaran belum dapat diselesaikan.'
+            'Stok ' . $productName .
+            ' tidak mencukupi. Pembayaran belum dapat diselesaikan.'
         );
     }
 }
 
+// Pastikan request menggunakan POST.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     qris_response(405, [
         'success' => false,
@@ -106,6 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     ]);
 }
 
+// Periksa login dan hak akses.
 if (!logged_in() || !can('pos')) {
     qris_response(403, [
         'success' => false,
@@ -113,6 +142,7 @@ if (!logged_in() || !can('pos')) {
     ]);
 }
 
+// Periksa CSRF.
 $csrf = (string)($_POST['csrf'] ?? '');
 
 if (
@@ -125,7 +155,10 @@ if (
     ]);
 }
 
-$transactionId = trim((string)($_POST['transaction_id'] ?? ''));
+// Ambil nomor transaksi.
+$transactionId = trim(
+    (string)($_POST['transaction_id'] ?? '')
+);
 
 if ($transactionId === '') {
     qris_response(422, [
@@ -137,7 +170,7 @@ if ($transactionId === '') {
 try {
     $pdo->beginTransaction();
 
-    // Kunci pembayaran dan transaksi agar tidak diverifikasi dua kali.
+    // Kunci transaksi dan pembayaran.
     $stmt = $pdo->prepare(
         'SELECT
             t.No_Transaksi,
@@ -154,30 +187,44 @@ try {
     );
 
     $stmt->execute([$transactionId]);
+
     $transaction = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$transaction) {
-        throw new RuntimeException('Transaksi tidak ditemukan.');
+        throw new RuntimeException(
+            'Transaksi tidak ditemukan.'
+        );
     }
 
+    // Pastikan metode pembayaran QRIS.
     if ($transaction['Metode_Pembayaran'] !== 'QRIS') {
-        throw new RuntimeException('Transaksi ini bukan pembayaran QRIS.');
+        throw new RuntimeException(
+            'Transaksi ini bukan pembayaran QRIS.'
+        );
     }
 
+    // Pastikan belum pernah diverifikasi.
     if ($transaction['Status_Pembayaran'] !== 'MENUNGGU_VERIFIKASI') {
-        throw new RuntimeException('Pembayaran sudah diverifikasi atau tidak lagi menunggu.');
+        throw new RuntimeException(
+            'Pembayaran sudah diverifikasi atau tidak lagi menunggu.'
+        );
     }
 
-    // Verifikasi waktu menggunakan jam database.
+    // Pastikan waktu QRIS sudah selesai menggunakan jam database.
     $timeCheck = $pdo->prepare(
         'SELECT Waktu_Kadaluarsa <= NOW()
          FROM Pembayaran
          WHERE ID_Pembayaran = ?'
     );
-    $timeCheck->execute([$transaction['ID_Pembayaran']]);
+
+    $timeCheck->execute([
+        $transaction['ID_Pembayaran']
+    ]);
 
     if ((int)$timeCheck->fetchColumn() !== 1) {
-        throw new RuntimeException('Timer belum selesai. Tunggu sampai 10 detik.');
+        throw new RuntimeException(
+            'Timer belum selesai. Tunggu sampai 10 detik.'
+        );
     }
 
     // Ambil detail produk transaksi.
@@ -191,12 +238,15 @@ try {
             ON pr.Kode_Produk = d.Kode_Produk
          WHERE d.No_Transaksi = ?'
     );
+
     $detail->execute([$transactionId]);
 
     $items = $detail->fetchAll(PDO::FETCH_ASSOC);
 
     if (!$items) {
-        throw new RuntimeException('Detail transaksi tidak ditemukan.');
+        throw new RuntimeException(
+            'Detail transaksi tidak ditemukan.'
+        );
     }
 
     // Kurangi stok setelah pembayaran diverifikasi.
@@ -216,7 +266,7 @@ try {
              Jumlah_Diterima = ?,
              Uang_Kembalian = 0
          WHERE ID_Pembayaran = ?
-         AND Status_Pembayaran = ?'
+           AND Status_Pembayaran = ?'
     );
 
     $update->execute([
@@ -227,15 +277,21 @@ try {
     ]);
 
     if ($update->rowCount() !== 1) {
-        throw new RuntimeException('Pembayaran sudah diproses sebelumnya.');
+        throw new RuntimeException(
+            'Pembayaran sudah diproses sebelumnya.'
+        );
     }
 
+    // Catat aktivitas.
     log_activity(
         $pdo,
         'VERIFIKASI_QRIS',
-        'Pembayaran QRIS transaksi ' . $transactionId . ' berhasil diverifikasi.'
+        'Pembayaran QRIS transaksi ' .
+        $transactionId .
+        ' berhasil diverifikasi.'
     );
 
+    // Simpan perubahan database.
     $pdo->commit();
 
     qris_response(200, [
@@ -246,6 +302,7 @@ try {
     ]);
 
 } catch (Throwable $e) {
+
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -254,7 +311,9 @@ try {
         ? 'Verifikasi gagal. Periksa database.'
         : $e->getMessage();
 
-    error_log('FreezieMart QRIS: ' . $e->getMessage());
+    error_log(
+        'FreezieMart QRIS: ' . $e->getMessage()
+    );
 
     qris_response(422, [
         'success' => false,

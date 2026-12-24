@@ -21,6 +21,7 @@ $first = $rows[0];
 $total = (float) $first['Total_Bayar'];
 $diterima = (float) $first['Jumlah_Diterima'];
 $kembali = (float) $first['Uang_Kembalian'];
+$metode = strtoupper((string) $first['Metode_Pembayaran']);
 ?>
 
 <!DOCTYPE html>
@@ -214,6 +215,7 @@ td {
             <span><?= h($first['Metode_Pembayaran']) ?></span>
         </div>
 
+        <?php if ($metode === 'TUNAI'): ?>
         <div class="total-row">
             <span>Diterima</span>
             <span>Rp <?= number_format($diterima, 0, ',', '.') ?></span>
@@ -223,6 +225,7 @@ td {
             <span>Kembalian</span>
             <span>Rp <?= number_format($kembali, 0, ',', '.') ?></span>
         </div>
+        <?php endif; ?>
 
         <div class="divider"></div>
 
