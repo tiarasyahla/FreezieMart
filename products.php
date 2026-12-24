@@ -2,6 +2,7 @@
 <?php
 require 'config/database.php';
 require 'config/app.php';
+require_once __DIR__ . '/includes/product_image.php';
 
 require_permission('products');
 
@@ -15,21 +16,6 @@ if ($q !== '') {
     $s->closeCursor();
 } else {
     $rows = $pdo->query('SELECT * FROM v_katalog_produk ORDER BY Nama_Produk')->fetchAll();
-}
-
-// Mengambil foto berdasarkan nama produk secara otomatis
-function product_image($r) {
-    $nama = trim($r['Nama_Produk'] ?? '');
-
-    if ($nama === '') {
-        return 'https://placehold.co/640x420?text=Produk';
-    }
-
-    $keyword = urlencode($nama . ' frozen food product');
-
-    return 'https://tse2.mm.bing.net/th?q='
-        . $keyword
-        . '&w=640&h=420&c=7&rs=1&p=0';
 }
 
 require 'includes/header.php';
