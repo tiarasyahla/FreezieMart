@@ -11,7 +11,6 @@ FreezieMart adalah aplikasi Point of Sale (POS) berbasis web untuk membantu UMKM
 - Manajemen pelanggan dan pegawai
 - Laporan penjualan dan keuntungan
 - Monitoring kedaluwarsa produk
-- 25 fitur database menggunakan View, Function, Procedure, dan Trigger
 
 ## Teknologi
 - **Backend:** PHP Native
