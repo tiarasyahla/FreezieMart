@@ -966,49 +966,69 @@ tr:last-child td {
 
 @media (max-width: 800px) {
   .sidebar {
-    width: 70px;
-    padding: 18px 9px;
+    width: min(290px, 84vw);
+    padding: 22px 17px;
   }
+
   .brand {
     padding: 0 5px 25px;
   }
+
   .brand > span:last-child,
-  .store-chip,
-  .nav-label,
+  .nav-label {
+    display: block;
+  }
+
+  .store-chip {
+    display: flex;
+  }
+
   .nav-link span,
   .nav-link em,
   .help-card {
-    display: none;
+    display: block;
   }
+
   .nav-link {
-    justify-content: center;
-    padding: 0;
+    justify-content: flex-start;
+    padding: 0 12px;
+    gap: 12px;
+    text-align: left;
   }
+
   .sidebar-bottom .nav-link {
     margin-top: 10px;
   }
+
   .main {
-    margin-left: 70px;
+    margin-left: 0;
   }
+
   .topbar {
     padding: 0 15px;
   }
+
   .page-content {
     padding: 22px 15px;
   }
+
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
+
   .catalog-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
   .quick-grid {
     grid-template-columns: 1fr 1fr;
   }
+
   .top-date {
     display: none;
   }
 }
+
 
 @media (max-width: 480px) {
   .stats-grid {
