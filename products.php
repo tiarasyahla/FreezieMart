@@ -2,7 +2,7 @@
 <?php
 require 'config/database.php';
 require 'config/app.php';
-require_once __DIR__ . '/includes/product_image.php';
+require_once __DIR__ . '/config/product_image.php';
 
 require_permission('products');
 
