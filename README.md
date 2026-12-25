@@ -41,7 +41,14 @@ FreezieMart adalah aplikasi Point of Sale (POS) berbasis web untuk membantu UMKM
 
 ## Tentang Proyek
 
-FreezieMart dikembangkan sebagai proyek akademik Rekayasa Perangkat Lunak dan Basis Data dengan fokus pada penerapan sistem informasi penjualan dan persediaan untuk UMKM frozen food.
+FreezieMart dikembangkan sebagai proyek akademik Rekayasa Perangkat Lunak untuk memenuhi Tugas Akhir Mata Kuliah Basis Data dengan fokus pada penerapan sistem informasi penjualan dan persediaan untuk UMKM frozen food.
+
+## Dikembangkan oleh:
+| No. | Nama Anggota | NIM |
+|:---:|---|:---:|
+| 1 | Najahah Patin | 2500020 |
+| 2 | Syifa Indah Handriani | 2509354 |
+| 3 | Tiara Syahla Meitira | 2508160 |
 
 ---
 
